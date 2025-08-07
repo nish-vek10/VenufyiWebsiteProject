@@ -1,0 +1,172 @@
+<div class="orbit-wrapper">
+  <div class="center-icon">
+    <div class="rotating-earth">
+      <img src="https://static.wixstatic.com/media/54346d_7a8c4988d5f14b1b968f454f33a3d74a~mv2.jpg" alt="Earth" />
+    </div>
+  </div>
+
+  <div id="orbit-layer">
+    <div class="orbit-icon" data-angle="0" data-text="Green-certified venues with eco-conscious operations.">
+      <img src="https://static.wixstatic.com/media/7d5b80_6cf6feea777f49fb8d712b16ac91d700~mv2.png" alt="Venue" />
+    </div>
+    <div class="orbit-icon" data-angle="51" data-text="Eco materials and upcycled designs.">
+      <img src="https://static.wixstatic.com/media/7d5b80_2bdf31935c914619b071e9fe1d04e13a~mv2.png" alt="Decor" />
+    </div>
+    <div class="orbit-icon" data-angle="102" data-text="Paperless invites & live event streaming.">
+      <img src="https://static.wixstatic.com/media/7d5b80_f1273a2826a640c688c8f32e0ba7fb84~mv2.png" alt="Digital" />
+    </div>
+    <div class="orbit-icon" data-angle="153" data-text="Solar power, LED lighting, and off-peak scheduling.">
+      <img src="https://static.wixstatic.com/media/7d5b80_394ca7d57e27498a8eb489b6ba029ead~mv2.png" alt="Energy" />
+    </div>
+    <div class="orbit-icon" data-angle="204" data-text="Carpooling & electric vehicle access.">
+      <img src="https://static.wixstatic.com/media/7d5b80_42e750303aac4704a38f888a5bdf7e64~mv2.png" alt="Transport" />
+    </div>
+    <div class="orbit-icon" data-angle="255" data-text="Locally sourced food & compostable cutlery.">
+      <img src="https://static.wixstatic.com/media/7d5b80_5bdf06cea761460994bd9dbe8f70d09f~mv2.png" alt="Catering" />
+    </div>
+    <div class="orbit-icon" data-angle="306" data-text="Recycling, donation & composting.">
+      <img src="https://static.wixstatic.com/media/7d5b80_c86345aaea1a4e76b26a96721ac2f704~mv2.png" alt="Waste" />
+    </div>
+  </div>
+
+  <div class="description-box" id="descBox"></div>
+</div>
+
+<style>
+  .orbit-wrapper {
+    position: relative;
+    width: 1000px;
+    height: 1000px;
+    margin: auto;
+  }
+
+  .center-icon {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .rotating-earth {
+    width: 100%;
+    height: 100%;
+    animation: spinEarth 60s linear infinite;
+  }
+
+  .rotating-earth img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  #orbit-layer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: 2;
+  }
+
+  .orbit-icon {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    transform: translate(-50%, -50%);
+    animation: float 3s ease-in-out infinite, pulse 2s ease-in-out infinite;
+    transition: transform 0.4s ease-in-out;
+  }
+
+  .orbit-icon img {
+    width: 100%;
+    height: auto;
+  }
+
+  .orbit-icon:hover {
+    z-index: 4;
+    transform: scale(2) translate(-50%, -50%);
+    animation: none;
+  }
+
+  .description-box {
+    position: absolute;
+    width: 260px;
+    min-height: 60px;
+    background: #fff;
+    padding: 14px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    top: calc(50% + 110px);
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    font-size: 14px;
+    color: #333;
+    display: none;
+    z-index: 4;
+  }
+
+  @keyframes spinEarth {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+</style>
+
+<script>
+  window.onload = () => {
+    const icons = document.querySelectorAll('.orbit-icon');
+    const descBox = document.getElementById('descBox');
+    const radius = 460; // increased radius for orbit icons
+
+    icons.forEach(icon => {
+      icon.addEventListener('mouseenter', () => {
+        descBox.innerText = icon.getAttribute('data-text');
+        descBox.style.display = 'block';
+      });
+      icon.addEventListener('mouseleave', () => {
+        descBox.style.display = 'none';
+      });
+    });
+
+    const getWrapperCenter = () => {
+      const wrapper = document.querySelector('.orbit-wrapper');
+      return {
+        x: wrapper.offsetWidth / 2,
+        y: wrapper.offsetHeight / 2
+      };
+    };
+
+    let rotation = 0;
+    const rotateIcons = () => {
+      const { x: centerX, y: centerY } = getWrapperCenter();
+      rotation += 0.05;
+      icons.forEach(icon => {
+        const baseAngle = parseFloat(icon.dataset.angle);
+        const angle = (baseAngle + rotation) % 360;
+        const rad = angle * (Math.PI / 180);
+        const x = centerX + radius * Math.cos(rad);
+        const y = centerY + radius * Math.sin(rad);
+        icon.style.left = `${x}px`;
+        icon.style.top = `${y}px`;
+      });
+      requestAnimationFrame(rotateIcons);
+    };
+
+    rotateIcons();
+  };
+</script>
